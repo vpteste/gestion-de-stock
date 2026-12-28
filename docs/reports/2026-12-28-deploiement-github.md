@@ -4,17 +4,18 @@
 - **Objectif** : rendre le dépôt publiable sur GitHub avec un déploiement automatique sur GitHub Pages,
   sans serveur ni secret, en conservant le fonctionnement hors ligne et la compatibilité sous un
   sous-chemin.
-- **État** : préparation locale terminée et vérifiée. Dépôt Git initialisé sur `main` avec un commit
-  initial. **Aucun dépôt distant n'a été créé ni aucun push effectué** (pas de session `gh` active dans
-  l'environnement ; action externe à faire valider par l'exploitant).
+- **État** : préparation locale terminée et vérifiée, puis publication de la version d'essai sur le
+  dépôt public [`vpteste/gestion-de-stock`](https://github.com/vpteste/gestion-de-stock) (branche `main`).
+  La branche locale `premium` n'est pas poussée. L'activation de GitHub Pages
+  (**Settings → Pages → Source : GitHub Actions**) reste à faire par l'exploitant.
 
 ## 1. Fichiers ajoutés ou modifiés
 
 | Fichier | Rôle |
 | --- | --- |
-| `.github/workflows/ci-cd.yml` | Workflow CI/CD en 3 tâches : `quality` (typecheck, 159 tests unitaires, build + artefact `dist`), `e2e` (Chrome + 23 parcours Playwright), `deploy` (GitHub Pages sur `main` uniquement, après succès des deux premières). |
+| `.github/workflows/ci-cd.yml` | Workflow CI/CD en 3 tâches : `quality` (typecheck, 159 tests unitaires, build + artefact `dist`), `e2e` (Chrome + 24 parcours Playwright), `deploy` (GitHub Pages sur `main` uniquement, après succès des deux premières). |
 | `.github/dependabot.yml` | Mises à jour hebdomadaires npm et GitHub Actions. |
-| `tests/e2e/12-pages-sous-chemin.spec.ts` | Simule GitHub Pages de projet : sert `dist/` uniquement sous `/stockfacile/`, vérifie HTML relatif, CSP, configuration, manifeste, service worker, précache et hors ligne. |
+| `tests/e2e/12-pages-sous-chemin.spec.ts` | Simule GitHub Pages de projet : sert `dist/` uniquement sous `/gestion-de-stock/`, vérifie HTML relatif, CSP, configuration et badge d'essai, manifeste, service worker, précache et hors ligne. |
 | `tests/e2e/helpers.ts` | `completeSetup` accepte une option `url` (par défaut `/`) pour démarrer sous un sous-chemin. |
 | `vite.config.ts` | Plugin `productionCsp()` : injecte la Content-Security-Policy dans le HTML au build uniquement. |
 | `index.html` | Ajout de `meta name="referrer" content="strict-origin-when-cross-origin"`. |
@@ -22,8 +23,8 @@
 | `package.json` + `package-lock.json` | `engines.node >= 20`. |
 | `.gitignore` | Ajout de `coverage/`, `blob-report/`, `*.log`, `*.tsbuildinfo`, `.env*` (sauf `.env.example`), `Thumbs.db`. |
 | `.gitattributes` | Fins de ligne LF normalisées, images et polices marquées binaires. |
-| `README.md` | Section « Déploiement sur GitHub Pages », prérequis, compteurs de tests (23 E2E), documentation. |
-| `docs/reports/2026-12-27-verification-mvp.md` | Compteurs et preuves mis à jour (23 E2E, build 1 492,58 Kio), renvoi vers ce rapport. |
+| `README.md` | Section « Déploiement sur GitHub Pages », prérequis, dépôt réel, URL publiée, compteurs de tests (24 E2E), documentation. |
+| `docs/reports/2026-12-27-verification-mvp.md` | Compteurs et preuves mis à jour (24 E2E, build 1 496,82 Kio), renvoi vers ce rapport. |
 
 ## 2. Workflow CI/CD
 
@@ -55,8 +56,8 @@ Points de configuration :
 | Analyse YAML (Ruby `YAML.load_file`) du workflow et de `.github/dependabot.yml` | OK |
 | `npm ci --dry-run` (cohérence `package.json` / `package-lock.json`) | OK |
 
-Le workflow n'a pas pu être exécuté sur GitHub Actions depuis cette machine (aucune authentification
-`gh`, dépôt distant inexistant). Le premier passage réel se fera au premier push.
+Le workflow n'a pas pu être observé sur GitHub Actions depuis cette machine (aucune authentification
+`gh`). Le premier passage réel se fera au push de `main`.
 
 ## 3. Content-Security-Policy de production
 
@@ -76,20 +77,23 @@ base-uri 'self'; form-action 'self'
   pas concerné.
 - Le test `12-pages-sous-chemin.spec.ts` vérifie la présence de la balise, son contenu, l'absence de
   violation CSP dans la console et l'absence d'erreur JavaScript sur tout le parcours.
-- Les 23 parcours E2E (PDF, photos, impression, hors ligne, PWA) passent avec cette politique.
+- Les 24 parcours E2E (PDF, photos, impression, hors ligne, PWA, éditions) passent avec cette politique.
 
 ## 4. Compatibilité GitHub Pages de projet (sous-chemin)
 
 Le test `tests/e2e/12-pages-sous-chemin.spec.ts` démarre un serveur HTTP local qui ne répond que sous
-`/stockfacile/` et renvoie 404 à la racine du domaine, comme `https://<utilisateur>.github.io/<dépôt>/`.
+`/gestion-de-stock/` et renvoie 404 à la racine du domaine, comme
+`https://vpteste.github.io/gestion-de-stock/`.
 Il vérifie :
 
 - HTML de production avec `src="./assets/index-*.js"`, aucune URL `/assets/` absolue et CSP présente ;
-- configuration complète de l'application sous `http://127.0.0.1:<port>/stockfacile/` ;
-- manifeste résolu en `/stockfacile/manifest.webmanifest`, `start_url: './'`, `scope: './'` ;
-- service worker enregistré sur `/stockfacile/sw.js`, `scope` et `controller` limités à `/stockfacile/` ;
-- précache contenant `/stockfacile/index.html`, le bundle principal et le module `pdf-*.js` sous
-  `/stockfacile/assets/` ;
+- configuration complète de l'application sous `http://127.0.0.1:<port>/gestion-de-stock/` et badge
+  « Version d'essai » ;
+- manifeste résolu en `/gestion-de-stock/manifest.webmanifest`, `start_url: './'`, `scope: './'` ;
+- service worker enregistré sur `/gestion-de-stock/sw.js`, `scope` et `controller` limités à
+  `/gestion-de-stock/` ;
+- précache contenant `/gestion-de-stock/index.html`, le bundle principal et le module `pdf-*.js` sous
+  `/gestion-de-stock/assets/` ;
 - rechargement hors ligne sous le sous-chemin (pastille « Hors ligne », tableau de bord visible) puis
   navigation hors ligne vers `#/caisse` ;
 - aucune violation CSP ni erreur JavaScript.
@@ -103,28 +107,35 @@ avec la portée `./`, et `navigateFallback: 'index.html'`.
 | Commande | Résultat |
 | --- | --- |
 | `npm run typecheck` | 0 erreur |
-| `npm test` | **17 fichiers, 159 tests passés** (9,94 s) |
-| `npm run build` | Réussi ; **23 entrées précachées, 1 492,58 Kio** (3,14 s seul ; 7,78 s en parallèle des tests unitaires) |
-| `npm run test:e2e` | **23 parcours passés** sur Chrome, 0 échec (2,2 min), dont `12-pages-sous-chemin.spec.ts` |
+| `npm test` | **17 fichiers, 159 tests passés** (7,93 s) |
+| `npm run build` | Réussi ; **23 entrées précachées, 1 496,82 Kio** |
+| `npm run build:premium` | Réussi ; 23 entrées, 1 496,46 Kio ; bundle avec « Version Premium », sans « Version d'essai » |
+| `npm run test:e2e` | **24 parcours passés** sur Chrome, 0 échec (2,3 min), dont `12-pages-sous-chemin.spec.ts` et `13-editions.spec.ts` |
 | `npm audit` | 0 vulnérabilité |
 | `actionlint` 1.7.12 | Aucune erreur |
 | `npm ci --dry-run` | OK |
 
-## 6. Mise en ligne (à faire par l'exploitant)
+## 6. Mise en ligne
 
-1. Créer un dépôt vide sur GitHub (sans README ni `.gitignore`). Sur l'offre gratuite, GitHub Pages
-   exige un dépôt public ; un dépôt privé nécessite une offre payante pour Pages.
-2. Dans le dépôt : **Settings → Pages → Build and deployment → Source : GitHub Actions**. Si le premier
-   déploiement échoue parce que Pages n'était pas encore activé, relancer le workflow.
-3. Pousser la branche `main` :
-   ```bash
-   git remote add origin git@github.com:<utilisateur>/<dépôt>.git
-   git push -u origin main
-   ```
-4. Suivre l'exécution dans l'onglet **Actions** ; l'URL publiée est
-   `https://<utilisateur>.github.io/<dépôt>/`.
+1. Dépôt distant : `git@github.com:vpteste/gestion-de-stock.git`, **public**, créé vide.
+2. Branche `main` poussée sur `origin` (version d'essai). Branche locale `premium` créée depuis `main`
+   et **non poussée**.
+3. **À faire une fois par l'exploitant** : dans le dépôt, **Settings → Pages → Build and deployment →
+   Source : GitHub Actions**. Si le premier déploiement échoue parce que Pages n'était pas encore activé,
+   relancer le workflow (Actions → CI/CD → Re-run all jobs).
+4. Suivre l'exécution dans l'onglet **Actions**. URL publiée :
+   [https://vpteste.github.io/gestion-de-stock/](https://vpteste.github.io/gestion-de-stock/).
 5. Recommandé : protéger `main` (Settings → Branches) en exigeant les contrôles « Qualité et build » et
    « Parcours E2E (Chrome) » avant fusion.
+
+### Publication effectuée
+
+| Élément | Valeur |
+| --- | --- |
+| Remote `origin` | `git@github.com:vpteste/gestion-de-stock.git` (SSH, authentifié comme `vpteste`) |
+| Branche poussée | `main` uniquement (suivi `origin/main`) |
+| Branche locale non poussée | `premium` |
+| Date du push | 28 décembre 2026 |
 
 ## 7. Limites et points d'attention
 

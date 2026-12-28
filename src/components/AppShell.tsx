@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { EDITION_LABEL, IS_TRIAL } from '../config/edition';
 import { needsBackupReminder } from '../lib/dates';
 import { useApp } from '../state/AppContext';
 import { Icon, type IconName } from './Icon';
@@ -32,6 +33,7 @@ const ADMIN_NAV: NavItem[] = [
   { to: '/audit', label: 'Journal d’audit', icon: 'shield', adminOnly: true },
   { to: '/donnees', label: 'Données & sauvegarde', shortLabel: 'Données', icon: 'database', adminOnly: true },
   { to: '/parametres', label: 'Paramètres', icon: 'settings', adminOnly: true },
+  { to: '/premium', label: 'Premium', icon: 'tag', adminOnly: true },
 ];
 
 const ROLE_LABELS = { admin: 'Administrateur', cashier: 'Caissier' } as const;
@@ -195,6 +197,16 @@ export function AppShell() {
             <span className="topbar-business">{settings.businessName}</span>
           </div>
           <div className="topbar-actions">
+            {IS_TRIAL ? (
+              <span className="edition-badge" title="Version d’essai de StockFacile" aria-label={EDITION_LABEL}>
+                <span className="edition-badge-full" aria-hidden="true">
+                  {EDITION_LABEL}
+                </span>
+                <span className="edition-badge-short" aria-hidden="true">
+                  Essai
+                </span>
+              </span>
+            ) : null}
             <span
               className={`local-pill${online ? '' : ' is-offline'}`}
               title={online ? 'Données locales' : 'Hors ligne · ça fonctionne'}

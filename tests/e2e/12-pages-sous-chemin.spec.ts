@@ -4,10 +4,10 @@ import { extname, resolve, sep } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { completeSetup, goOfflineAndReload, waitForServiceWorkerControl } from './helpers';
 
-// Simule un déploiement GitHub Pages de projet : l'application est servie sous /stockfacile/
+// Simule un déploiement GitHub Pages de projet : l'application est servie sous /gestion-de-stock/
 // et rien n'existe à la racine du domaine. Le build doit donc être entièrement relatif.
 const DIST = resolve(process.cwd(), 'dist');
-const PREFIX = '/stockfacile/';
+const PREFIX = '/gestion-de-stock/';
 const MIME: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -62,7 +62,7 @@ test.describe('Déploiement GitHub Pages (sous-chemin)', () => {
     await new Promise<void>((done, fail) => server.close((error) => (error ? fail(error) : done())));
   });
 
-  test('le build relatif se configure, s’installe et fonctionne hors ligne sous /stockfacile/', async ({
+  test('le build relatif se configure, s’installe et fonctionne hors ligne sous /gestion-de-stock/', async ({
     page,
     context,
   }) => {
@@ -84,6 +84,7 @@ test.describe('Déploiement GitHub Pages (sous-chemin)', () => {
 
     // Configuration complète depuis le sous-chemin (sans déverrouillage de la Gestion).
     await completeSetup(page, { unlock: false, url: base });
+    await expect(page.locator('.topbar .edition-badge')).toHaveAccessibleName("Version d'essai");
 
     // La politique de sécurité est bien lue par le navigateur (entités HTML décodées).
     const csp = await page
@@ -94,7 +95,7 @@ test.describe('Déploiement GitHub Pages (sous-chemin)', () => {
     expect(csp).toContain("worker-src 'self'");
     expect(csp).not.toContain("'unsafe-eval'");
 
-    // Le manifeste reste relatif et donc résolu sous /stockfacile/.
+    // Le manifeste reste relatif et donc résolu sous /gestion-de-stock/.
     const manifestHref = await page.locator('link[rel="manifest"]').getAttribute('href');
     expect(manifestHref).toBe('./manifest.webmanifest');
     const manifestUrl = new URL(manifestHref!, page.url()).toString();
@@ -119,7 +120,7 @@ test.describe('Déploiement GitHub Pages (sous-chemin)', () => {
     expect(sw.scriptURL).toBe(`${base}sw.js`);
     expect(sw.controller).toBe(`${base}sw.js`);
 
-    // Le précache contient bien les ressources sous /stockfacile/ (dont le module PDF).
+    // Le précache contient bien les ressources sous /gestion-de-stock/ (dont le module PDF).
     const cached = await page.evaluate(async () => {
       const urls: string[] = [];
       for (const key of await caches.keys()) {
@@ -128,9 +129,9 @@ test.describe('Déploiement GitHub Pages (sous-chemin)', () => {
       }
       return urls;
     });
-    expect(cached).toContain('/stockfacile/index.html');
-    expect(cached.some((url) => /^\/stockfacile\/assets\/pdf-.*\.js$/.test(url))).toBe(true);
-    expect(cached.some((url) => /^\/stockfacile\/assets\/index-.*\.js$/.test(url))).toBe(true);
+    expect(cached).toContain('/gestion-de-stock/index.html');
+    expect(cached.some((url) => /^\/gestion-de-stock\/assets\/pdf-.*\.js$/.test(url))).toBe(true);
+    expect(cached.some((url) => /^\/gestion-de-stock\/assets\/index-.*\.js$/.test(url))).toBe(true);
 
     // Hors ligne sous le sous-chemin : rechargement de l'accueil puis navigation par ancre.
     await goOfflineAndReload(page, context);

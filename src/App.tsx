@@ -9,6 +9,7 @@ import { DashboardPage } from './pages/DashboardPage';
 import { DataPage } from './pages/DataPage';
 import { LoginPage } from './pages/LoginPage';
 import { PosPage } from './pages/PosPage';
+import { PremiumPage } from './pages/PremiumPage';
 import { ProductFormPage } from './pages/ProductFormPage';
 import { ProductsPage } from './pages/ProductsPage';
 import { ReceiptPage } from './pages/ReceiptPage';
@@ -205,6 +206,14 @@ export default function App() {
           element={
             <AdminOnly>
               <SettingsPage />
+            </AdminOnly>
+          }
+        />
+        <Route
+          path="premium"
+          element={
+            <AdminOnly>
+              <PremiumPage />
             </AdminOnly>
           }
         />

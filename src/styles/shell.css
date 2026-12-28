@@ -291,6 +291,25 @@
   flex-shrink: 0;
 }
 
+.edition-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 9px;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.edition-badge-short {
+  display: none;
+}
+
 .pill-label-short {
   display: none;
 }
@@ -1003,6 +1022,20 @@
   /* En ligne, la pastille devient une icône seule : le nom de l'entreprise garde sa place. */
   .local-pill:not(.is-offline) {
     padding: 0 8px;
+  }
+
+  .edition-badge {
+    min-height: 26px;
+    padding: 0 8px;
+    font-size: 0.625rem;
+  }
+
+  .edition-badge-full {
+    display: none;
+  }
+
+  .edition-badge-short {
+    display: inline;
   }
 
   .local-pill:not(.is-offline) span {

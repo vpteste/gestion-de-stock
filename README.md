@@ -4,6 +4,21 @@ PWA française de **gestion de stock et de caisse**, pensée pour les petites en
 quincailleries, boutiques). Tout fonctionne sur l'appareil : les lectures et écritures vont dans IndexedDB,
 et l'application reste pleinement utilisable **hors ligne** après le premier chargement.
 
+## Éditions : Essai et Premium
+
+- **Version d'essai** (branche publique `main`, déployée sur
+  [https://vpteste.github.io/gestion-de-stock/](https://vpteste.github.io/gestion-de-stock/)) : le MVP
+  complet, **sans aucune fonction bridée**. Un badge discret « Version d'essai » apparaît dans la barre
+  supérieure et la page `/#/premium`, accessible depuis l'administration, présente les fonctions prévues
+  pour l'édition Premium tout en rappelant que les données restent locales.
+- **Version Premium** (branche locale `premium`, non poussée sur le dépôt public) : en préparation. Le
+  socle `VITE_EDITION=premium` masque le badge d'essai et affiche « Version Premium » ; les fonctions
+  prévues (synchronisation multi-appareils, rapports avancés, sauvegarde cloud, multi-boutiques) sont
+  décrites dans `docs/plans/2026-12-28-edition-premium.md` et ne sont pas encore implémentées.
+
+L'édition est fixée au build via `src/config/edition.ts` (`VITE_EDITION` : `trial` par défaut,
+`premium` pour la branche locale). Voir `docs/specs/2026-12-28-stockfacile-editions.md`.
+
 ## Fonctionnalités
 
 - **Caisse rapide** : recherche tolérante aux fautes et aux accents, ajout par code-barres ou par tuile,
@@ -64,8 +79,9 @@ déclare `engines.node >= 20`).
 ```bash
 npm install
 npm run dev        # développement sur http://localhost:5173 (sans service worker)
-npm run build      # typecheck + build de production dans dist/
-npm run preview    # sert dist/ sur http://localhost:4173 (PWA active)
+npm run build          # typecheck + build de production Essai dans dist/
+npm run build:premium  # build de l'édition Premium (VITE_EDITION=premium)
+npm run preview        # sert dist/ sur http://localhost:4173 (PWA active)
 ```
 
 Au premier lancement, un assistant crée l'entreprise, la devise, le compte administrateur et (option
@@ -79,29 +95,31 @@ qu'en build de production (`npm run preview` ou hébergement statique) ; `npm ru
 
 ## Déploiement sur GitHub Pages
 
-Le dépôt est prêt pour un déploiement automatique sur **GitHub Pages** via GitHub Actions
+Le dépôt public est [`vpteste/gestion-de-stock`](https://github.com/vpteste/gestion-de-stock). Il est
+prêt pour un déploiement automatique sur **GitHub Pages** via GitHub Actions
 (`.github/workflows/ci-cd.yml`). Aucun secret n'est nécessaire.
 
 ### Première mise en ligne
 
-1. Créer un dépôt **vide** sur GitHub (sans README ni `.gitignore`). Sur l'offre gratuite, GitHub Pages
-   exige un dépôt **public** ; pour un dépôt privé, Pages demande une offre payante (ou utiliser un autre
-   hébergeur statique avec le même dossier `dist/`).
-2. Dans le dépôt : **Settings → Pages → Build and deployment → Source : GitHub Actions**.
-3. Pousser la branche `main` :
+1. Le dépôt distant `git@github.com:vpteste/gestion-de-stock.git` est public et sa branche `main` est
+   poussée. Sur l'offre gratuite, GitHub Pages exige un dépôt **public** ; pour un dépôt privé, Pages
+   demande une offre payante (ou utiliser un autre hébergeur statique avec le même dossier `dist/`).
+2. **À faire une fois dans le dépôt** : **Settings → Pages → Build and deployment → Source : GitHub
+   Actions** (le workflow ne peut pas activer Pages avec le seul `GITHUB_TOKEN`). Si le premier
+   déploiement échoue parce que Pages n'était pas encore activé, relancer le workflow
+   (Actions → CI/CD → Re-run all jobs).
+3. Pousser ou mettre à jour la branche `main` :
    ```bash
-   git remote add origin git@github.com:<utilisateur>/<dépôt>.git
    git push -u origin main
    ```
-   Si le premier déploiement échoue parce que Pages n'était pas encore activé, relancer le workflow
-   (Actions → CI/CD → Re-run all jobs).
 4. Le workflow **CI/CD** enchaîne :
    - **Qualité et build** : `npm ci`, `npm run typecheck`, `npm test`, `npm run build`, conservation de
      `dist/` ;
-   - **Parcours E2E (Chrome)** : installation de Google Chrome puis `npx playwright test` (23 parcours) ;
+   - **Parcours E2E (Chrome)** : installation de Google Chrome puis `npx playwright test` (24 parcours) ;
    - **Déploiement GitHub Pages** (branche `main` uniquement) : publication de `dist/`.
-5. L'application est servie à l'adresse `https://<utilisateur>.github.io/<dépôt>/` (HTTPS, requis pour le
-   service worker et l'installation). Le workflow peut aussi être lancé à la main
+5. L'application est servie à l'adresse
+   [https://vpteste.github.io/gestion-de-stock/](https://vpteste.github.io/gestion-de-stock/) (HTTPS,
+   requis pour le service worker et l'installation). Le workflow peut aussi être lancé à la main
    (Actions → CI/CD → Run workflow).
 
 Chaque push sur `main` repasse tous les contrôles puis redéploie ; une pull request exécute les contrôles
@@ -111,19 +129,20 @@ Dependabot (`.github/dependabot.yml`) propose chaque semaine les mises à jour n
 ### Pourquoi le déploiement fonctionne sous un sous-chemin
 
 - `base: './'` et des URLs relatives dans `index.html`, le manifeste (`start_url: './'`, `scope: './'`) et
-  le service worker (`./sw.js`) : l'application est servie sous `/stockfacile/` comme à la racine.
+  le service worker (`./sw.js`) : l'application est servie sous `/gestion-de-stock/` comme à la racine.
 - Routage par ancre (`/#/caisse`…) : aucune réécriture d'URL n'est nécessaire côté GitHub Pages.
 - Le HTML de production reçoit une **Content-Security-Policy** (`default-src 'self'`, `script-src 'self'`,
   `img-src 'self' data: blob:`, etc.) injectée au build par `vite.config.ts` ; GitHub Pages ne permettant
   pas d'en-têtes personnalisés, c'est le seul moyen de l'appliquer (le serveur de développement n'est pas
   concerné).
-- Le test E2E `12-pages-sous-chemin.spec.ts` sert `dist/` sous `/stockfacile/` et vérifie la configuration,
-  le manifeste, le service worker, le précache et le fonctionnement hors ligne.
+- Le test E2E `12-pages-sous-chemin.spec.ts` sert `dist/` sous `/gestion-de-stock/` et vérifie la
+  configuration, le badge d'essai, le manifeste, le service worker, le précache et le fonctionnement hors
+  ligne.
 
 ### Données et confidentialité
 
-L'application est entièrement statique : aucune donnée n'est envoyée à GitHub ni à un serveur. Chaque
-navigateur conserve ses données dans IndexedDB. Ne jamais committer de sauvegarde JSON ni de fichier
+L'application est entièrement statique : aucune donnée n'est envoyée à GitHub ni à un serveur (version
+d'essai). Chaque navigateur conserve ses données dans IndexedDB. Ne jamais committer de sauvegarde JSON ni de fichier
 contenant des données réelles (produits, clients, ventes) ; les captures de `docs/reports/captures/`
 utilisent uniquement le jeu de démonstration. `.gitignore` exclut déjà `node_modules/`, `dist/`, les
 rapports de tests et les fichiers `.env*`.
@@ -150,7 +169,7 @@ administrateur peut aussi le réinitialiser depuis Utilisateurs, ou une sauvegar
 ```bash
 npm run typecheck  # TypeScript strict, aucune erreur
 npm test           # Vitest + fake-indexeddb : logique métier (17 fichiers, 159 tests)
-npm run test:e2e   # build puis Playwright (Chrome système) : 23 parcours E2E
+npm run test:e2e   # build puis Playwright (Chrome système) : 24 parcours E2E
 npm run icons      # régénère les icônes PNG depuis scripts/generate-icons.mjs
 ```
 
@@ -161,8 +180,10 @@ installabilité PWA (`Page.getInstallabilityErrors` sans erreur) ; responsive 37
 et mouvement réduit ; masquage des montants ; verrou de la Gestion ; assistant produit, codes aléatoires
 et carnet de fournisseurs ; clé de secours administrateur (écran de configuration, copie/téléchargement,
 récupération avec bonne et mauvaise clé, régénération, sauvegarde sans clé, mobile 375 px, thème sombre) ;
-déploiement sous un sous-chemin GitHub Pages (`/stockfacile/`) avec CSP, manifeste et service worker
-relatifs, précache et fonctionnement hors ligne.
+édition d'essai et page Premium (badge « Version d'essai », accès administrateur, quatre fonctions
+prévues, mobile 375 px, thème sombre) ; déploiement sous le sous-chemin GitHub Pages
+(`/gestion-de-stock/`) avec CSP, manifeste et service worker relatifs, précache et fonctionnement hors
+ligne.
 Ils nécessitent Google Chrome installé et le port 4173 libre (le serveur `preview` lancé automatiquement
 par Playwright).
 
@@ -173,6 +194,7 @@ Résultats de la dernière passe et captures : `docs/reports/2026-12-27-verifica
 
 ```
 src/
+  config/      édition (trial/premium), libellés et fonctions Premium prévues
   db/          schéma Dexie (version 2), seed de démonstration
   lib/         calculs purs : monnaie, panier, fuzzy, CSV, dates, dashboard, PDF, image, codes,
                clé de secours (génération, normalisation)
@@ -184,7 +206,7 @@ src/
                reçu, icônes SVG
   pages/       configuration (avec écran clé de secours), connexion, récupération (#/recuperation),
                tableau de bord, caisse, produits (liste + assistant), stock, ventes, clients,
-               fournisseurs, utilisateurs, audit, données, paramètres, reçu
+               fournisseurs, utilisateurs, audit, données, paramètres, Premium (#/premium), reçu
   styles/      CSS natif par domaine (variables, thème clair/sombre, impression)
 public/        icônes PWA, favicon, robots.txt
 scripts/       génération des icônes PNG
@@ -216,6 +238,9 @@ docs/          spécification, plan, rapports et captures
 - **Rapports avancés** (exports par période, statistiques d'équipe) : non inclus dans ce MVP ; les
   indicateurs de base sont sur le tableau de bord et l'historique des ventes est filtrable et exportable
   en CSV.
+- **Fonctions Premium** : synchronisation multi-appareils, rapports avancés, sauvegarde cloud et
+  multi-boutiques sont annoncées sur `/#/premium` mais pas encore implémentées ; elles sont planifiées
+  dans `docs/plans/2026-12-28-edition-premium.md` pour la branche locale `premium`.
 - **Purge du stockage** : un navigateur peut effacer IndexedDB (mode privé, nettoyage manuel, manque
   d'espace). L'application demande un stockage persistant et affiche un rappel de sauvegarde, mais seule
   une sauvegarde exportée protège réellement les données.
@@ -234,7 +259,9 @@ docs/          spécification, plan, rapports et captures
 
 - `deep-research-report.md` — brief fonctionnel et technique d'origine (inchangé).
 - `docs/specs/2026-12-27-stockfacile-design.md` — spécification retenue.
+- `docs/specs/2026-12-28-stockfacile-editions.md` — éditions Essai et Premium.
 - `docs/plans/2026-12-27-stockfacile-mvp.md` — plan par lots et preuves.
+- `docs/plans/2026-12-28-edition-premium.md` — backlog de l'édition Premium.
 - `docs/reports/2026-12-27-verification-mvp.md` — rapport de vérification (commandes, résultats,
   captures, checklist UI).
 - `docs/reports/2026-12-28-deploiement-github.md` — préparation du déploiement GitHub Pages : workflow
