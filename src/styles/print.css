@@ -1,0 +1,96 @@
+/* ==========================================================================
+   StockFacile — 8. Impression : reçu 80 mm, masquage de l'interface
+   ========================================================================== */
+
+@media print {
+  @page {
+    margin: 6mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .sidebar,
+  .topbar,
+  .bottom-nav,
+  .toasts,
+  .skip-link,
+  .modal-backdrop,
+  .no-print,
+  .receipt-toolbar,
+  .receipt-error {
+    display: none !important;
+  }
+
+  .main-column {
+    margin-left: 0 !important;
+    min-height: 0 !important;
+  }
+
+  .main {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+
+  .receipt-page {
+    display: block !important;
+    padding: 0 !important;
+  }
+
+  .receipt-stage {
+    display: block !important;
+    width: auto !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+  }
+
+  .receipt-paper {
+    width: 80mm !important;
+    max-width: 80mm !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    color: #000000 !important;
+    background: #ffffff !important;
+    font-size: 10pt !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .receipt-note {
+    background: transparent !important;
+    border: 1px solid #000000;
+  }
+
+  .receipt-rule {
+    border-top-color: #000000 !important;
+  }
+
+  .receipt-line,
+  .receipt-meta dt,
+  .receipt-totals dt,
+  .receipt-foot,
+  .receipt-generated {
+    color: #000000 !important;
+  }
+
+  .receipt-total {
+    border-color: #000000 !important;
+  }
+
+  .receipt-logo {
+    max-height: 56px;
+    object-fit: contain;
+  }
+
+  a[href]::after {
+    content: none !important;
+  }
+}

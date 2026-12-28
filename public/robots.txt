@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+Disallow: /#/setup
+Disallow: /#/caisse
+Disallow: /#/produits
+Disallow: /#/stock
+Disallow: /#/ventes
+Disallow: /#/clients
+Disallow: /#/utilisateurs
+Disallow: /#/audit
+Disallow: /#/donnees
+Disallow: /#/parametres

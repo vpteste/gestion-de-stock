@@ -1,0 +1,11 @@
+/* StockFacile — feuille de style principale.
+   Les imports sont résolus par Vite et regroupés au build. */
+
+@import './styles/base.css';
+@import './styles/shell.css';
+@import './styles/dashboard.css';
+@import './styles/management.css';
+@import './styles/data-settings.css';
+@import './styles/pos.css';
+@import './styles/pages.css';
+@import './styles/print.css';
