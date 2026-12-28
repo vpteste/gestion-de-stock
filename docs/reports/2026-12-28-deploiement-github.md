@@ -134,8 +134,21 @@ avec la portée `./`, et `navigateFallback: 'index.html'`.
 | --- | --- |
 | Remote `origin` | `git@github.com:vpteste/gestion-de-stock.git` (SSH, authentifié comme `vpteste`) |
 | Branche poussée | `main` uniquement (suivi `origin/main`) |
+| Commit poussé | `08aa762` — `feat: publier la version d'essai et préparer l'édition Premium` |
 | Branche locale non poussée | `premium` |
 | Date du push | 28 décembre 2026 |
+| Contrôle distant | API GitHub : dépôt public, une seule branche distante `main` = `08aa762` |
+
+Premier passage du workflow **CI/CD** ([run 52286572820](https://github.com/vpteste/gestion-de-stock/actions/runs/52286572820)) :
+
+| Tâche | Résultat |
+| --- | --- |
+| `Qualité et build` | Succès |
+| `Parcours E2E (Chrome)` | Succès |
+| `Déploiement GitHub Pages` | Échec attendu : GitHub Pages n'est pas encore activé (`Configurer GitHub Pages` en échec, étapes suivantes ignorées) |
+
+Après activation de **Settings → Pages → Source : GitHub Actions**, relancer le workflow
+(Actions → CI/CD → Re-run all jobs) pour publier l'application.
 
 ## 7. Limites et points d'attention
 
